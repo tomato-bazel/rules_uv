@@ -127,9 +127,9 @@ def _build_path(version):
         build_mode = "release",
         rust_toolchain_cargo_template = canonical_template,
         rust_toolchain_rustc_template = canonical_template,
-        # uv's build occasionally takes longer than the default 600s
-        # ceiling on cold builds (clean crates.io cache, no sccache).
-        timeout = 1800,
+        # A cold Apple Silicon CI source build exhausted the 30-minute
+        # limit. Allow headroom without changing the pinned build inputs.
+        timeout = 2700,
     )
 
 def _prebuilt_path(mctx, version):
