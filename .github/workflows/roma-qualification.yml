@@ -68,7 +68,9 @@ jobs:
           registries: |
             https://registry.tbzl.dev
             https://bcr.bazel.build
-          build-args: --jobs=2 //...
+          build-args: |
+            --jobs=2
+            //...
           test-args: //...
       - name: Check uv startup with Roma
         shell: bash
