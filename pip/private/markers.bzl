@@ -49,17 +49,23 @@ def eval_marker(marker_str, env):
     result, consumed = _parse_or(tokens, 0, env, marker_str)
     if consumed != len(tokens):
         fail("rules_uv/markers: trailing tokens in '{}' (consumed {}/{}): {}".format(
-            marker_str, consumed, len(tokens), tokens[consumed:],
+            marker_str,
+            consumed,
+            len(tokens),
+            tokens[consumed:],
         ))
     return result
 
 def host_env(host_platform, python_version, extra = ""):
     """Build the marker environment for a host + interpreter.
 
-    `host_platform` is canonical `<os>_<arch>` from `platform.bzl`.
-    `python_version` is `"<major>.<minor>"`. `extra` is the active
-    extra name when evaluating a dep that's gated on one (e.g.,
-    `requests`'s `security` extra deps see `extra = "security"`).
+    Args:
+        host_platform: Canonical `<os>_<arch>` from platform.bzl.
+        python_version: Interpreter version as `<major>.<minor>`.
+        extra: Active extra name, or the empty string for the base package.
+
+    Returns:
+        A dictionary of marker names and their values.
     """
     parts = host_platform.split("_")
     os_name_ = parts[0]
@@ -122,8 +128,6 @@ def host_env(host_platform, python_version, extra = ""):
 # Tokenizer + parser. Kept intentionally small.
 # -----------------------------------------------------------------------------
 
-_KEYWORDS = ("and", "or", "not", "in")
-
 def _tokenize(s):
     tokens = []
     i = 0
@@ -150,6 +154,7 @@ def _tokenize(s):
             tokens.append("STR:" + s[i + 1:j])
             i = j + 1
             continue
+
         # Two-char operators first.
         two = s[i:i + 2]
         if two in ("==", "!=", "<=", ">="):
@@ -160,6 +165,7 @@ def _tokenize(s):
             tokens.append(c)
             i += 1
             continue
+
         # Identifier or keyword.
         if c.isalpha() or c == "_":
             j = i
@@ -230,6 +236,7 @@ def _parse_atom(tokens, idx, env, full):
         return v, idx + 1
     if tok.startswith("STR:"):
         return tok[len("STR:"):], idx + 1
+
     # Bare identifier → look up in env. Unknown variables are an
     # error (silently treating them as "" would mask real lockfile
     # bugs in CI).
@@ -280,7 +287,6 @@ def _version_lt(a, b):
             bn = int(bi)
             if an != bn:
                 return an < bn
-        else:
-            if ai != bi:
-                return ai < bi
+        elif ai != bi:
+            return ai < bi
     return False

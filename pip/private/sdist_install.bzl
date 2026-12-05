@@ -91,6 +91,7 @@ def _resolve_python(rctx):
                 err = result.stderr,
             ),
         )
+
     # uv's install dir gets a sub-tree like
     # `cpython-<ver>-<triple>/bin/python3`. Find the first python3
     # binary by walking the install dir. `rctx.path().readdir()` is
@@ -106,8 +107,6 @@ def _resolve_python(rctx):
         ),
     )
 
-_NATIVE_EXT_SUFFIXES = (".so", ".pyd", ".dylib", ".dll")
-
 def _find_native_extensions(rctx):
     """Walk the repo root looking for compiled extension artifacts.
 
@@ -116,6 +115,7 @@ def _find_native_extensions(rctx):
     native code (host-specific; unsafe in multi-platform mode).
     Skips dist-info metadata directories and __pycache__ trees.
     """
+
     # We use `find` because repository_ctx has no native walker and
     # globbing isn't recursive. Quiet failures are fine — if `find`
     # isn't available we return [], which lets the install proceed
@@ -167,6 +167,7 @@ def _sdist_install_impl(rctx):
     # the dependency graph is reconstructed at Bazel-graph level via
     # the per-pkg BUILD files.
     uv_bin = str(rctx.path(rctx.attr.uv))
+
     # `--no-config` keeps uv from reading the developer's
     # ~/.config/uv/uv.toml, which on many hosts points at a private
     # index that's unreachable from CI / sandboxed builds. Bazel
@@ -221,9 +222,9 @@ def _sdist_install_impl(rctx):
     deps_str = ", ".join(['"{}"'.format(d) for d in rctx.attr.deps])
     rctx.file(
         "BUILD.bazel",
-        _SDIST_BUILD_TPL \
-            .replace("{NAME}", rctx.attr.pkg_name) \
-            .replace("{VERSION}", rctx.attr.pkg_version) \
+        _SDIST_BUILD_TPL
+            .replace("{NAME}", rctx.attr.pkg_name)
+            .replace("{VERSION}", rctx.attr.pkg_version)
             .replace("{DEPS}", deps_str),
     )
 

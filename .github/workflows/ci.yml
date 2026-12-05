@@ -15,5 +15,5 @@ concurrency:
 
 jobs:
   ci:
-    uses: fastverk/.github/.github/workflows/reusable-rules-ci.yml@main
+    uses: fastverk/.github/.github/workflows/reusable-rules-ci.yml@2e2983c9247571426f49d2de9a1d38933d7d50a2
     secrets: inherit
