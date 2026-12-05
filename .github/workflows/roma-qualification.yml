@@ -105,6 +105,7 @@ jobs:
               continue
             fi
             (cd "$products" && sha256sum "$artifact") >> "$manifest"
+            cp "$products/$artifact" "$RUNNER_TEMP/roma-evidence/"
           done
           test "$missing" -eq 0
       - uses: actions/upload-artifact@v4
@@ -165,6 +166,7 @@ jobs:
               continue
             fi
             (cd "$products" && sha256sum "$artifact") >> "$manifest"
+            cp "$products/$artifact" "$RUNNER_TEMP/bazel-evidence/"
           done
           test "$missing" -eq 0
       - uses: actions/upload-artifact@v4
