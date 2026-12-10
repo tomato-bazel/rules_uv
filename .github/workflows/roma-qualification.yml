@@ -71,7 +71,9 @@ jobs:
           build-args: |
             --jobs=2
             //...
-          test-args: //...
+          test-args: |
+            --jobs=2
+            //...
       - name: Check uv startup with Roma
         shell: bash
         env:
