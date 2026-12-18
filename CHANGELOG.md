@@ -26,7 +26,7 @@ pypi tools (e.g. `awslabs.aws-api-mcp-server`) hermetically:
 uv's resolver can emit multiple `[[package]]` entries with the
 same package name, each gated by a `resolution-markers` array
 that scopes it to a subset of envs (most commonly per-Python-
-minor variants — `selectsmart-dsi 2026.1.dev53787` for
+minor variants — `pkg 2026.1.dev53787` for
 `python_full_version == '3.12.*'` alongside `2026.1.dev53830` for
 `>= '3.13'`). Pre-v0.7.3, we treated all entries as candidates
 and the extension crashed with "A repo named X is already
@@ -41,7 +41,7 @@ walk + materialize loop see a deduplicated package list.
 ## 0.7.2 — graceful skip for platform-incompatible packages
 
 Real-world lockfiles often pin packages whose wheels only cover
-some platforms (Datadog's `ddtrace`, the SAVVI private mirror's
+some platforms (Datadog's `ddtrace`, a private mirror's
 build of `ddtrace` ships Linux + Windows wheels only; macOS arm64
 local dev hits a wall). The reachability filter walks every edge
 without a marker, so these packages get visited and v0.7.1 then
@@ -63,7 +63,7 @@ v0.7.2:
 
 ## 0.7.1 — real-world lockfile bug fixes
 
-Surfaced when wiring selectsmart-engine (an 89-package uv workspace
+Surfaced when wiring a downstream 89-package uv workspace (its
 lockfile) through `rules_uv` end-to-end:
 
 - **Starlark `{!r}` format strings**: Starlark's `str.format()`
@@ -75,7 +75,7 @@ lockfile) through `rules_uv` end-to-end:
 - **PEP 508 environment variables**: added
   `implementation_name = "cpython"` and
   `platform_python_implementation = "CPython"` to the marker env.
-  selectsmart-engine's lockfile carries
+  That lockfile carries
   `marker = "implementation_name == 'pypy'"` and similar on a few
   edges; without these vars the marker parser failed loudly.
   rules_uv is CPython-only today, so the values are constants.

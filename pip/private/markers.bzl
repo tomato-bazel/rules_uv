@@ -111,7 +111,7 @@ def host_env(host_platform, python_version, extra = ""):
         # default Python is CPython; no rules_uv use case has
         # surfaced for PyPy). When markers like
         # `implementation_name == 'pypy'` show up in real lockfiles
-        # (selectsmart-engine has them on greenlet etc.), they
+        # (e.g. on greenlet), they
         # evaluate to false and we drop those edges.
         "implementation_name": "cpython",
         "platform_python_implementation": "CPython",
