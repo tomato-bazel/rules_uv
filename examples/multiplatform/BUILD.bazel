@@ -5,8 +5,8 @@ py_test(
     name = "multiplatform_test",
     srcs = ["multiplatform_test.py"],
     deps = [
-        requirement("idna"),         # pure wheel: single repo, no select
-        requirement("markupsafe"),   # native wheel: per-platform select
-        requirement("six"),          # pure-python sdist-only: single repo via host install (v0.6)
+        requirement("idna"),  # pure wheel: single repo, no select
+        requirement("markupsafe"),  # native wheel: per-platform select
+        requirement("six"),  # pure-python sdist-only: single repo via host install (v0.6)
     ],
 )

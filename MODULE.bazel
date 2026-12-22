@@ -16,7 +16,10 @@ python = use_extension(
     "python",
     dev_dependency = True,
 )
-python.toolchain(python_version = "3.12", is_default = True)
+python.toolchain(
+    is_default = True,
+    python_version = "3.12",
+)
 
 # Register a Rust toolchain so cargo_bootstrap_repository has a
 # `cargo` and `rustc` to invoke. uv requires edition 2024 + a
@@ -52,6 +55,7 @@ register_toolchains("//uv:uv_toolchain_def")
 # Dev-only.
 bazel_dep(name = "rules_shell", version = "0.6.1", dev_dependency = True)
 bazel_dep(name = "stardoc", version = "0.7.2", dev_dependency = True)
+
 # Used only by docs/BUILD.bazel for the `write_source_files` helper
 # that drives the stardoc → docs/*.md commit-back workflow.
 bazel_dep(name = "rules_jsonschema", version = "0.1.0", dev_dependency = True)
@@ -75,4 +79,4 @@ pip.parse(
         "linux_x86_64",
     ],
 )
-use_repo(pip, "pip", "multipip")
+use_repo(pip, "multipip", "pip")

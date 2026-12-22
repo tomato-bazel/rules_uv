@@ -35,6 +35,7 @@ def _parse_wheel_filename(filename):
         return None
     stem = filename[:-len(".whl")]
     parts = stem.split("-")
+
     # Wheel filenames have 5 or 6 hyphen-delimited components:
     #   name-version[-build]-py-abi-plat
     # We need just the last three. Slicing from the right is safe
@@ -48,9 +49,9 @@ def _parse_wheel_filename(filename):
     )
 
 def _abi3_compatible_py_tags(python_version):
-    """For wheels declaring `abi3` (the stable ABI), the wheel's
-    `cpXY` py_tag is the *minimum* CPython version it requires, not
-    an exact match. Build a list of every `cpXY` tag from 3.0 up to
+    """Return all stable ABI Python tags compatible with the host.
+
+    An `abi3` wheel's `cpXY` tag is its minimum CPython version. Build a list of every `cpXY` tag from 3.0 up to
     the host's `python_version`, so a `cp38-abi3-*` wheel matches on
     `python_version="3.12"`.
     """
@@ -110,6 +111,7 @@ def select_artifact(pkg, host_platform, python_version):
         abi_rank = _score_tag(tags.abi_tags, host_pytags.abi)
         if abi_rank < 0:
             continue
+
         # PEP 425 abi3 relaxation: when the wheel declares abi3,
         # `cpXY` in its py_tags is a *minimum* version, not an
         # exact match. Add backward-compatible cp tags to the host
@@ -162,6 +164,11 @@ def select_artifacts_per_platform(pkg, python_version, platforms):
     `select_artifact`. The result tells the extension whether the
     package is platform-uniform (every platform got the same pure
     wheel) or needs the multi-repo + `select()` treatment.
+
+    Args:
+        pkg: The package record from the lockfile.
+        python_version: Interpreter version as `<major>.<minor>`.
+        platforms: Canonical target platforms to resolve.
 
     Returns:
       struct(

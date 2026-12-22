@@ -30,8 +30,8 @@ bzl_library(
     name = "defs",
     srcs = ["defs.bzl"],
     deps = [
-        "@rules_shell//shell:rules_bzl",
         ":toolchains",
+        "@rules_shell//shell:rules_bzl",
     ],
 )
 
@@ -40,8 +40,8 @@ bzl_library(
     srcs = ["extensions.bzl"],
     deps = [
         ":bazel_tools_repo_rules",
-        "@rules_rust//cargo:bzl_lib",
         "//uv/private:known_versions",
+        "@rules_rust//cargo:bzl_lib",
     ],
 )
 

@@ -14,9 +14,9 @@ py_test(
         # instead of plain `requirement("certifi")` to exercise
         # the `pkg[extra]` resolution path.
         requirement("certifi[bundle]"),
-    # PEP 735 dependency-group expansion (v0.7). The smoke lockfile's
-    # editable root carries `[package.dev-dependencies] dev = [{name = "iniconfig"}]`
-    # — `group("dev")` returns `[Label("@pip//:iniconfig")]`.
+        # PEP 735 dependency-group expansion (v0.7). The smoke lockfile's
+        # editable root carries `[package.dev-dependencies] dev = [{name = "iniconfig"}]`
+        # — `group("dev")` returns `[Label("@pip//:iniconfig")]`.
     ] + group("dev"),
 )
 

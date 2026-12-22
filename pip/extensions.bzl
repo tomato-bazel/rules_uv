@@ -85,8 +85,7 @@ def _filter_deps(deps, env, name):
     return out
 
 def _extras_dep_sets(pkg, env):
-    """For each extra of `pkg` (its `optional_dependencies` table),
-    return the filtered list of member specs.
+    """Return the filtered member specs for each package extra.
 
     Each entry: `(extra_name, [(member_name, [member_extras]), ...])`.
     Member extras are preserved so a *nested* extra (an extra whose
@@ -113,8 +112,15 @@ def _extras_dep_sets(pkg, env):
         out[extra] = specs
     return out
 
-def _make_pkg_repo(hub_name, pkg, build_tpl, host, python_version,
-                   python_strategy, uv_label, target_platforms):
+def _make_pkg_repo(
+        hub_name,
+        pkg,
+        build_tpl,
+        host,
+        python_version,
+        python_strategy,
+        uv_label,
+        target_platforms):
     """Materialize repos for one package.
 
     `target_platforms` is the list of canonical `<os>_<arch>`
@@ -184,7 +190,7 @@ def _make_pkg_repo(hub_name, pkg, build_tpl, host, python_version,
             commit = source.get("rev", ""),
             build_file_content = build_file_content,
         )
-        return
+        return None
 
     if kind == "path":
         _path_repo(
@@ -192,7 +198,7 @@ def _make_pkg_repo(hub_name, pkg, build_tpl, host, python_version,
             path = source.get("path", ""),
             build_file_content = build_file_content,
         )
-        return
+        return None
 
     if kind == "editable":
         # Editable entries are uv's bookkeeping for workspace
@@ -203,7 +209,7 @@ def _make_pkg_repo(hub_name, pkg, build_tpl, host, python_version,
         # own source. Skip silently here; the dep-groups attached
         # to the entry are hoisted at lockfile-parse time and
         # surfaced via the hub's `group()` macro.
-        return
+        return None
 
     # Default = registry/url. Decide between host-only single-repo
     # and the multi-platform select() path.
@@ -225,7 +231,7 @@ def _make_pkg_repo(hub_name, pkg, build_tpl, host, python_version,
             python_strategy = python_strategy,
             python_version = python_version,
         )
-        return
+        return None
 
     artifacts = select_artifacts_per_platform(pkg, python_version, target_platforms)
     if artifacts.uniform and artifacts.any_platform.kind == "wheel":
@@ -241,7 +247,7 @@ def _make_pkg_repo(hub_name, pkg, build_tpl, host, python_version,
             python_strategy = python_strategy,
             python_version = python_version,
         )
-        return
+        return None
 
     # Platform-divergent: native wheels per platform (and/or sdists).
     # If every platform has a wheel — fan out as before. If any
@@ -271,7 +277,7 @@ def _make_pkg_repo(hub_name, pkg, build_tpl, host, python_version,
             python_version = python_version,
             forbid_native_extensions = True,
         )
-        return
+        return None
 
     for plat, art in artifacts.per_platform.items():
         platform_repo_name = "{}__{}".format(repo_name, plat)
@@ -289,9 +295,17 @@ def _make_pkg_repo(hub_name, pkg, build_tpl, host, python_version,
         hub_name = hub_name,
         platforms = list(artifacts.per_platform.keys()),
     )
+    return None
 
-def _materialize_single(repo_name, artifact, build_file_content, pkg,
-                        dep_labels, uv_label, python_strategy, python_version):
+def _materialize_single(
+        repo_name,
+        artifact,
+        build_file_content,
+        pkg,
+        dep_labels,
+        uv_label,
+        python_strategy,
+        python_version):
     """Single-repo materialization for host-only or pure-wheel cases."""
     if artifact.kind == "wheel":
         http_archive(
@@ -504,6 +518,7 @@ config_setting(
         "@platforms//cpu:{cpu}",
     ],
 )""".format(plat = plat, os = os_constraint, cpu = cpu_constraint))
+
         # Reference the per-platform repo's `:pkg` target by its
         # canonical name.
         target = "@{hub}__{name}__{plat}//:pkg".format(
@@ -569,9 +584,9 @@ def _read_lock(mctx, lock_label):
     return json.decode(result.stdout)
 
 def _reachable_packages(lock, env):
-    """Compute the set of package names reachable from the lockfile's
-    roots (editable / virtual entries) plus dependency-groups, walking
-    only edges whose markers pass against `env`.
+    """Return package names reachable under the active environment markers.
+
+    Start at editable or virtual lockfile roots and dependency groups.
 
     uv records every package the resolver considered — including
     platform-gated ones (e.g. pywin32 under
@@ -597,6 +612,7 @@ def _reachable_packages(lock, env):
                 n = d.get("name", "")
                 if n:
                     stack.append(n)
+
     # Starlark loops need an explicit upper bound. Each iteration
     # pops one name; the same name can land on the stack multiple
     # times via different edges before it's visited, so be
@@ -626,10 +642,9 @@ def _reachable_packages(lock, env):
     return visited
 
 def _package_in_scope(pkg, env):
-    """A package's `resolution-markers` are uv's way of saying
-    "this entry only applies to these envs". When the list is
-    non-empty, the entry is in-scope iff at least one marker
-    passes. (Empty list means unconditional — the common case.)
+    """Return whether the package applies to the active environment.
+
+    At least one resolution marker must pass if the list is nonempty.
     """
     markers = pkg.get("resolution_markers", [])
     if not markers:
@@ -650,6 +665,7 @@ def _pip_extension_impl(mctx):
         for tag in mod.tags.parse:
             lock = _read_lock(mctx, tag.lock)
             env = host_env(host, tag.python_version)
+
             # Drop package entries that don't apply to this env up
             # front — when uv emits multiple `[[package]]` blocks
             # with the same name gated on different Python
@@ -700,6 +716,7 @@ def _pip_extension_impl(mctx):
             group_pkg_names = {}
             for group_name, edges in (lock.get("dependency_groups") or {}).items():
                 kept = _filter_deps(edges, env, "<group:{}>".format(group_name))
+
                 # Drop entries pointing at editable/virtual workspace
                 # members — the user's own source is not a pip dep.
                 kept = [n for n in kept if n in known_names]
@@ -806,12 +823,12 @@ def _member_labels(hub_name, pkg_name, extras):
     return ["@{}__{}//:pkg".format(hub_name, norm)]
 
 def _labels_str(labels):
-    return ", ".join(['"{}"'.format(l) for l in labels])
+    return ", ".join(['"{}"'.format(label) for label in labels])
 
 def _render_extra_target(extra, dep_labels):
     """Emit a `py_library` for one extra. Re-exports `:pkg` plus extra deps."""
     base = "\":pkg\""
-    deps = [base] + ['"{}"'.format(l) for l in dep_labels]
+    deps = [base] + ['"{}"'.format(label) for label in dep_labels]
     return """\
 
 py_library(

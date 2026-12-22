@@ -98,7 +98,8 @@ alias(
 def _build_path(version):
     sha256 = KNOWN_VERSIONS.get(version, "")
     if not sha256:
-        print(  # buildifier: disable=print
+        # buildifier: disable=print
+        print(
             "rules_uv: uv source sha256 for {} is not pinned; fetching unpinned".format(version),
         )
 
@@ -127,9 +128,9 @@ def _build_path(version):
         build_mode = "release",
         rust_toolchain_cargo_template = canonical_template,
         rust_toolchain_rustc_template = canonical_template,
-        # uv's build occasionally takes longer than the default 600s
-        # ceiling on cold builds (clean crates.io cache, no sccache).
-        timeout = 1800,
+        # A cold Apple Silicon CI source build exhausted the 30-minute
+        # limit. Allow headroom without changing the pinned build inputs.
+        timeout = 2700,
     )
 
 def _prebuilt_path(mctx, version):
@@ -146,7 +147,8 @@ def _prebuilt_path(mctx, version):
         )
     sha = KNOWN_PREBUILT_SHAS.get(version, {}).get(platform, "")
     if not sha:
-        print(  # buildifier: disable=print
+        # buildifier: disable=print
+        print(
             "rules_uv: prebuilt sha for uv {} on {} is not pinned; fetching unpinned".format(
                 version,
                 platform,
