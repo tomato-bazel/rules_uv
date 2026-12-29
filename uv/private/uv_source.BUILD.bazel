@@ -1,6 +1,8 @@
-# BUILD file overlaid on top of the @uv_source repo (astral-sh/uv
-# source tree) so cargo_bootstrap_repository has Bazel labels for
-# the lockfile, manifest, and source-tree filegroup.
+"""BUILD file overlaid on the @uv_source repo (astral-sh/uv source tree).
+
+It gives cargo_bootstrap_repository labels for the lockfile, the manifest and
+the source-tree filegroup.
+"""
 
 package(default_visibility = ["//visibility:public"])
 

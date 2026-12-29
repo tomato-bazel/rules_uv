@@ -98,7 +98,8 @@ alias(
 def _build_path(version):
     sha256 = KNOWN_VERSIONS.get(version, "")
     if not sha256:
-        print(  # buildifier: disable=print
+        # buildifier: disable=print
+        print(
             "rules_uv: uv source sha256 for {} is not pinned; fetching unpinned".format(version),
         )
 
@@ -146,7 +147,8 @@ def _prebuilt_path(mctx, version):
         )
     sha = KNOWN_PREBUILT_SHAS.get(version, {}).get(platform, "")
     if not sha:
-        print(  # buildifier: disable=print
+        # buildifier: disable=print
+        print(
             "rules_uv: prebuilt sha for uv {} on {} is not pinned; fetching unpinned".format(
                 version,
                 platform,

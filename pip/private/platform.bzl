@@ -24,8 +24,12 @@ Conventions:
 def host_platform(rctx_or_mctx):
     """Return canonical `<os>_<arch>` for the host running Bazel.
 
-    Accepts either a `repository_ctx` or `module_ctx` — both expose
-    `.os.name` and `.os.arch`.
+    Args:
+      rctx_or_mctx: a `repository_ctx` or `module_ctx`. Both expose
+        `.os.name` and `.os.arch`.
+
+    Returns:
+      The platform, such as `linux_x86_64`.
     """
     os_name = rctx_or_mctx.os.name.lower()
     arch = rctx_or_mctx.os.arch.lower()
@@ -127,7 +131,12 @@ _PLATFORM_TAGS = {
 def platform_tags(canonical):
     """Ordered list of platform tags compatible with `canonical`.
 
-    Always ends with `any` so a pure-python wheel matches.
+    Args:
+      canonical: the platform, as `host_platform` returns it.
+
+    Returns:
+      The tags, best first. Always ends with `any` so a pure-python wheel
+      matches.
     """
     tags = _PLATFORM_TAGS.get(canonical)
     if tags == None:

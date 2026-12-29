@@ -1,69 +1,53 @@
-load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
-load("@rules_jsonschema//util:write_source_files.bzl", "write_source_files")
-load("@stardoc//stardoc:stardoc.bzl", "stardoc")
+load("@rules_readme//readme:module.bzl", "api_docs", "module_readme")
 
-package(default_visibility = ["//visibility:public"])
-
-# Reference docs are stardoc-generated AND committed to source. The
-# diff_test gates assert the committed file matches what stardoc
-# produces from the .bzl docstrings; CI fails if someone changes a
-# rule without running `bazel run //docs:update`.
+# bazel run //docs:update writes these pages from the docstrings.
 #
-# Three stardoc invocations matching the public-API surface:
-#   - uv/defs.bzl        — the `uv_run` sandbox-escaping macro.
-#   - uv/toolchains.bzl  — `uv_toolchain` rule + `UvToolchainInfo`.
-#   - pip/extensions.bzl — the `pip` module extension (uv.lock → @pip).
-#
-# `uv/extensions.bzl` (the `uv` module extension) is intentionally
-# not stardoc'd: rules_rust's cargo_bootstrap_repository pulls in
-# a transitive Starlark load graph deep enough that wrapping each
-# private bzl in a local bzl_library spirals. The same content is
-# documented narratively in `README.md` and the bzl docstring.
-stardoc(
-    name = "uv_defs_doc",
-    out = "uv_defs.md.generated",
-    input = "//uv:defs.bzl",
-    deps = ["//uv:defs"],
-)
-
-stardoc(
-    name = "uv_toolchains_doc",
-    out = "uv_toolchains.md.generated",
-    input = "//uv:toolchains.bzl",
-    deps = ["//uv:toolchains"],
-)
-
-stardoc(
-    name = "pip_extensions_doc",
-    out = "pip_extensions.md.generated",
-    input = "//pip:extensions.bzl",
-    deps = ["//pip:extensions"],
-)
-
-diff_test(
-    name = "uv_defs_doc_up_to_date",
-    file1 = "uv_defs.md",
-    file2 = ":uv_defs_doc",
-)
-
-diff_test(
-    name = "uv_toolchains_doc_up_to_date",
-    file1 = "uv_toolchains.md",
-    file2 = ":uv_toolchains_doc",
-)
-
-diff_test(
-    name = "pip_extensions_doc_up_to_date",
-    file1 = "pip_extensions.md",
-    file2 = ":pip_extensions_doc",
-)
-
-# `bazel run //docs:update` writes every stardoc output back to source.
-write_source_files(
+# //uv:extensions.bzl has no page: rules_rust's cargo_bootstrap_repository
+# loads so much that every private .bzl file would need its own bzl_library.
+# README.md and its docstring describe it.
+api_docs(
     name = "update",
-    files = {
-        "uv_defs.md": ":uv_defs_doc",
-        "uv_toolchains.md": ":uv_toolchains_doc",
-        "pip_extensions.md": ":pip_extensions_doc",
+    docs = {
+        "uv_defs.md": [
+            "//uv:defs.bzl",
+            "//uv:defs",
+        ],
+        "uv_toolchains.md": [
+            "//uv:toolchains.bzl",
+            "//uv:toolchains",
+        ],
+        "pip_extensions.md": [
+            "//pip:extensions.bzl",
+            "//pip:extensions",
+        ],
     },
+)
+
+# The README is generated: edit README.md.tmpl, then bazel run //docs:module_readme.write.
+module_readme(
+    name = "module_readme",
+    api = {
+        "uv_defs.md": "`uv_run`",
+        "uv_toolchains.md": "`uv_toolchain`, `UvToolchainInfo`",
+        "pip_extensions.md": "`pip`",
+    },
+    setup = """
+bazel_dep(name = "rules_python", version = "1.7.0")
+
+uv = use_extension("@rules_uv//uv:extensions.bzl", "uv")
+# Optional — omit the tag for the default `source = "build"` path.
+uv.toolchain(source = "prebuilt")
+use_repo(uv, "uv", "uv_source")
+register_toolchains("@rules_uv//uv:uv_toolchain_def")
+
+pip = use_extension("@rules_uv//pip:extensions.bzl", "pip")
+pip.parse(
+    hub_name = "pip",
+    lock = "//:uv.lock",
+    python_version = "3.12",   # used for wheel tag matching
+    python = "host",           # "host" (python3 on PATH) | "uv"
+)
+use_repo(pip, "pip")
+""",
+    template = "README.md.tmpl",
 )
