@@ -1,3 +1,4 @@
+<!-- Generated from //docs:README.md.tmpl. Edit that file, then: bazel run //docs:module_readme.write -->
 # rules_uv
 
 Bazel rules for [`uv`](https://github.com/astral-sh/uv), Astral's
@@ -118,17 +119,18 @@ Deferred to v0.7+ (see [`docs/ROADMAP.md`](docs/ROADMAP.md)):
 
 ## Install
 
-`.bazelrc`:
+Add the registry to `.bazelrc`. Bazel asks registries in order, so keep it first:
 
 ```
-common --registry=https://registry.fastverk.com/
+common --registry=https://registry.tbzl.dev/
 common --registry=https://bcr.bazel.build/
 ```
 
-`MODULE.bazel`:
+Then in `MODULE.bazel`:
 
-```python
-bazel_dep(name = "rules_uv", version = "0.5.0")
+```starlark
+bazel_dep(name = "rules_uv", version = "0.7.4")
+
 bazel_dep(name = "rules_python", version = "1.7.0")
 
 uv = use_extension("@rules_uv//uv:extensions.bzl", "uv")
@@ -199,3 +201,9 @@ bazel run //:sync -- --refresh
 `rules_uv` versions track its own surface, not uv's. The pinned uv
 version lives in [`uv/private/known_versions.bzl`](uv/private/known_versions.bzl);
 override with `uv.toolchain(version = "<new>")` in your MODULE.bazel.
+
+## API reference
+
+- [`uv_defs.md`](docs/uv_defs.md): `uv_run`
+- [`uv_toolchains.md`](docs/uv_toolchains.md): `uv_toolchain`, `UvToolchainInfo`
+- [`pip_extensions.md`](docs/pip_extensions.md): `pip`
